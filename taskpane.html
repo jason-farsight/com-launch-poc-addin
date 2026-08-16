@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farsight Launch PoC</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font-family: "Segoe UI", -apple-system, sans-serif; margin: 0; padding: 16px; color: #22262B; }
+    h1 { font-size: 16px; margin: 0 0 8px; }
+    .ok { color: #217346; font-weight: 600; }
+    .meta { font-size: 12px; color: #5C646E; margin: 4px 0 16px; }
+    button { font: inherit; padding: 6px 12px; cursor: pointer; }
+    #autoopen-status { font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Farsight Launch PoC <span class="ok">— pane is open</span></h1>
+  <p class="meta" id="host-info">Waiting for Office.js…</p>
+
+  <p>If you're reading this after clicking the <strong>COM Launcher</strong> ribbon button, the COM → Office.js launch worked.</p>
+
+  <h1>Autoopen demo (supported path)</h1>
+  <p class="meta">Tags this document so the pane opens automatically every time the document opens (Centralized Deployment only — not Marketplace).</p>
+  <button id="tag-on">Tag document: autoopen ON</button>
+  <button id="tag-off">Autoopen OFF</button>
+  <div id="autoopen-status"></div>
+
+  <script>
+    Office.onReady(function (info) {
+      document.getElementById("host-info").textContent =
+        "Host: " + info.host + " · Platform: " + info.platform + " · Loaded: " + new Date().toLocaleTimeString();
+
+      function setAutoopen(value) {
+        Office.context.document.settings.set("Office.AutoShowTaskpaneWithDocument", value);
+        Office.context.document.settings.saveAsync(function (result) {
+          document.getElementById("autoopen-status").textContent =
+            result.status === Office.AsyncResultStatus.Succeeded
+              ? "Autoopen " + (value ? "enabled" : "disabled") + ". Save the document, close, and reopen to test."
+              : "Failed to save setting: " + result.error.message;
+        });
+      }
+      document.getElementById("tag-on").onclick = function () { setAutoopen(true); };
+      document.getElementById("tag-off").onclick = function () { setAutoopen(false); };
+    });
+  </script>
+</body>
+</html>
